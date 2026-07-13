@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buku Kedatangan Pelajar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cover:#1f3d2b;
+    --cover-dark:#142a1c;
+    --paper:#f6efd8;
+    --paper-line:#d9cfa9;
+    --ink:#2b2620;
+    --ink-soft:#6b6252;
+    --red:#a6342b;
+    --amber:#b5791f;
+    --green:#2f6e5e;
+    --gold:#c9a227;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cover);
+    background-image:
+      radial-gradient(ellipse at top, rgba(255,255,255,0.04), transparent 60%);
+    font-family:'Courier Prime', monospace;
+    color:var(--ink);
+    min-height:100vh;
+    padding:32px 16px 64px;
+  }
+  .cover-title{
+    text-align:center;
+    color:var(--paper);
+    margin-bottom:24px;
+  }
+  .cover-title h1{
+    font-family:'Special Elite', monospace;
+    font-size:28px;
+    letter-spacing:2px;
+    margin:0 0 4px;
+    text-transform:uppercase;
+  }
+  .cover-title p{
+    margin:0;
+    font-size:13px;
+    color:var(--gold);
+    letter-spacing:1px;
+  }
+  .book{
+    max-width:900px;
+    margin:0 auto;
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
+    position:relative;
+    overflow:hidden;
+  }
+  .book::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:14px;
+    background:repeating-linear-gradient(180deg, var(--gold) 0 4px, transparent 4px 14px);
+    opacity:0.5;
+  }
+  .book-inner{
+    padding:28px 32px 32px 44px;
+  }
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:20px;
+  }
+  .toolbar .field{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .toolbar label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+  }
+  input, select, button{
+    font-family:'Courier Prime', monospace;
+  }
+  input[type="date"], input[type="text"]{
+    background:transparent;
+    border:none;
+    border-bottom:1.5px solid var(--ink);
+    padding:6px 2px;
+    font-size:15px;
+    color:var(--ink);
+    outline:none;
+  }
+  input[type="date"]:focus, input[type="text"]:focus{
+    border-bottom-color:var(--red);
+  }
+  select{
+    background:var(--paper);
+    border:1.5px solid var(--ink);
+    border-radius:3px;
+    padding:6px 8px;
+    font-size:14px;
+  }
+  .btn{
+    border:1.5px solid var(--ink);
+    background:var(--paper);
+    color:var(--ink);
+    padding:8px 14px;
+    border-radius:3px;
+    font-size:13px;
+    cursor:pointer;
+    letter-spacing:0.5px;
+    transition:transform 0.08s ease, background 0.15s ease;
+  }
+  .btn:hover{ background:#eee3c4; }
+  .btn:active{ transform:scale(0.96); }
+  .btn-primary{ background:var(--cover); color:var(--paper); border-color:var(--cover); }
+  .btn-primary:hover{ background:var(--cover-dark); }
+  .add-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .add-row input{ flex:1; }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+  }
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+    border-bottom:1.5px solid var(--ink);
+    padding:6px 8px;
+  }
+  tbody tr{
+    border-bottom:1px dashed var(--paper-line);
+  }
+  tbody td{
+    padding:10px 8px;
+    vertical-align:middle;
+  }
+  tbody tr:hover{ background:rgba(0,0,0,0.02); }
+  .no-col{ width:36px; color:var(--ink-soft); }
+  .name-col{ font-weight:700; }
+  .stamps{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .stamp-btn{
+    position:relative;
+    border:1.5px solid var(--ink-soft);
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:11px;
+    letter-spacing:0.5px;
+    padding:6px 10px;
+    border-radius:3px;
+    cursor:pointer;
+    text-transform:uppercase;
+    transition:transform 0.15s ease;
+  }
+  .stamp-btn:hover{ transform:translateY(-1px); }
+  .stamp-btn.active-H{ background:var(--green); border-color:var(--green); color:#fff; transform:rotate(-2deg); }
+  .stamp-btn.active-T{ background:var(--red); border-color:var(--red); color:#fff; transform:rotate(1.5deg); }
+  .stamp-btn.active-L{ background:var(--amber); border-color:var(--amber); color:#fff; transform:rotate(-1deg); }
+  .stamp-btn.active-S{ background:var(--ink-soft); border-color:var(--ink-soft); color:#fff; transform:rotate(2deg); }
+  .stamp-pop{
+    animation: stampdown 0.25s ease;
+  }
+  @keyframes stampdown{
+    0%{ transform:scale(1.6) rotate(0deg); opacity:0; }
+    60%{ opacity:1; }
+    100%{ transform:scale(1) rotate(var(--r,0deg)); opacity:1; }
+  }
+  .del-btn{
+    background:transparent;
+    border:none;
+    color:var(--ink-soft);
+    cursor:pointer;
+    font-size:13px;
+  }
+  .del-btn:hover{ color:var(--red); }
+
+  .empty-note{
+    text-align:center;
+    color:var(--ink-soft);
+    padding:30px 10px;
+    font-style:italic;
+  }
+
+  .summary{
+    margin-top:28px;
+    border-top:2px solid var(--ink);
+    padding-top:18px;
+  }
+  .summary h2{
+    font-family:'Special Elite', monospace;
+    font-size:16px;
+    margin:0 0 12px;
+    letter-spacing:1px;
+  }
+  .summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    gap:10px;
+  }
+  .summary-card{
+    border:1px solid var(--paper-line);
+    border-radius:4px;
+    padding:10px 12px;
+    background:rgba(255,255,255,0.35);
+  }
+  .summary-card .sc-name{ font-weight:700; font-size:13px; margin-bottom:4px; }
+  .summary-card .sc-rate{ font-size:20px; font-family:'Special Elite', monospace; }
+  .summary-card .sc-rate.low{ color:var(--red); }
+  .summary-card .sc-rate.mid{ color:var(--amber); }
+  .summary-card .sc-rate.high{ color:var(--green); }
+  .summary-card .sc-sub{ font-size:11px; color:var(--ink-soft); margin-top:2px; }
+
+  .status-line{
+    text-align:center;
+    color:var(--gold);
+    font-size:12px;
+    margin-top:16px;
+    min-height:16px;
+  }
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    max-width:900px;
+    margin:0 auto 16px;
+  }
+  .tab-btn{
+    flex:1;
+    border:1.5px solid var(--gold);
+    background:transparent;
+    color:var(--paper);
+    padding:10px 14px;
+    border-radius:4px 4px 0 0;
+    font-family:'Special Elite', monospace;
+    font-size:13px;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    opacity:0.6;
+  }
+  .tab-btn.active{
+    background:var(--paper);
+    color:var(--ink);
+    opacity:1;
+  }
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  .lecturer-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    align-items:flex-end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:18px;
+  }
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .stat-card{
+    border:1px solid var(--paper-line);
+    border-radius:4px;
+    padding:10px 12px;
+    background:rgba(255,255,255,0.35);
+    text-align:center;
+  }
+  .stat-card .stat-num{
+    font-family:'Special Elite', monospace;
+    font-size:22px;
+  }
+  .stat-card .stat-label{
+    font-size:11px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin-top:2px;
+  }
+  .matrix-wrap{
+    overflow-x:auto;
+    border:1px solid var(--paper-line);
+    border-radius:4px;
+    margin-bottom:24px;
+  }
+  table.matrix{
+    border-collapse:collapse;
+    font-size:12px;
+    width:100%;
+  }
+  table.matrix th, table.matrix td{
+    border:1px solid var(--paper-line);
+    padding:6px 8px;
+    text-align:center;
+    white-space:nowrap;
+  }
+  table.matrix thead th{
+    background:rgba(0,0,0,0.04);
+    font-size:11px;
+    text-transform:none;
+    letter-spacing:0;
+  }
+  table.matrix td.matrix-name{
+    text-align:left;
+    font-weight:700;
+    position:sticky;
+    left:0;
+    background:var(--paper);
+  }
+  .matrix-cell{
+    display:inline-block;
+    min-width:20px;
+    padding:2px 5px;
+    border-radius:3px;
+    font-size:11px;
+    color:#fff;
+  }
+  .matrix-cell.H{ background:var(--green); }
+  .matrix-cell.T{ background:var(--red); }
+  .matrix-cell.L{ background:var(--amber); }
+  .matrix-cell.S{ background:var(--ink-soft); }
+  .matrix-cell.empty{ color:var(--paper-line); background:transparent; }
+
+  .flag-list{
+    border-top:2px solid var(--ink);
+    padding-top:16px;
+  }
+  .flag-list h2{
+    font-family:'Special Elite', monospace;
+    font-size:16px;
+    margin:0 0 10px;
+  }
+  .flag-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 10px;
+    border:1px solid var(--red);
+    border-radius:4px;
+    background:rgba(166,52,43,0.06);
+    margin-bottom:8px;
+    font-size:13px;
+  }
+  .flag-item .flag-rate{
+    color:var(--red);
+    font-family:'Special Elite', monospace;
+  }
+  .flag-empty{
+    color:var(--ink-soft);
+    font-style:italic;
+    font-size:13px;
+  }
+
+  .pw-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(20,42,28,0.75);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:16px;
+  }
+  .pw-overlay.active{ display:flex; }
+  .pw-box{
+    background:var(--paper);
+    border-radius:6px;
+    padding:26px 28px;
+    max-width:320px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  }
+  .pw-box h3{
+    font-family:'Special Elite', monospace;
+    font-size:16px;
+    margin:0 0 6px;
+  }
+  .pw-box p{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0 0 16px;
+  }
+  .pw-box input{
+    width:100%;
+    border:1.5px solid var(--ink);
+    border-radius:3px;
+    padding:9px 10px;
+    font-size:14px;
+    margin-bottom:10px;
+    text-align:center;
+  }
+  .pw-box .pw-error{
+    color:var(--red);
+    font-size:12px;
+    min-height:16px;
+    margin-bottom:6px;
+  }
+  .pw-box .pw-actions{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+  }
+  @media (max-width:600px){
+    .book-inner{ padding:20px 16px 24px 30px; }
+    .toolbar{ flex-direction:column; align-items:flex-start; }
+    table, thead, tbody, tr, td, th{ display:block; width:100%; }
+    thead{ display:none; }
+    tbody tr{ padding:10px 0; border-bottom:1.5px dashed var(--paper-line); }
+    .no-col{ display:inline-block; margin-right:8px; }
+    tbody td{ padding:4px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pw-overlay" id="pw-overlay">
+  <div class="pw-box">
+    <h3>Kunci Tandaan Harian</h3>
+    <p>Masukkan kata laluan untuk akses halaman tandaan kehadiran.</p>
+    <input type="password" id="pw-input" placeholder="Kata laluan">
+    <div class="pw-error" id="pw-error"></div>
+    <div class="pw-actions">
+      <button class="btn" id="pw-cancel">Batal</button>
+      <button class="btn btn-primary" id="pw-submit">Buka</button>
+    </div>
+  </div>
+</div>
+
+<div class="cover-title">
+  <h1>Buku Kedatangan Pelajar</h1>
+  <p id="class-label">— catatan harian kehadiran —</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn" id="tab-daily">Tandaan Harian 🔒</button>
+  <button class="tab-btn active" id="tab-lecturer">Paparan Pensyarah</button>
+</div>
+
+<div class="book">
+  <div class="book-inner">
+
+  <div class="view" id="view-daily">
+    <div class="toolbar">
+      <div class="field">
+        <label for="date-input">Tarikh</label>
+        <input type="date" id="date-input">
+      </div>
+      <div class="field">
+        <label for="class-input">Nama kelas</label>
+        <input type="text" id="class-input" placeholder="cth: Tingkatan 4 Amanah" style="min-width:200px;">
+      </div>
+      <button class="btn btn-primary" id="mark-all-hadir">Tandakan semua hadir</button>
+    </div>
+
+    <div class="add-row">
+      <input type="text" id="new-student" placeholder="Nama pelajar baharu…">
+      <button class="btn" id="add-student-btn">+ Tambah pelajar</button>
+    </div>
+
+    <table id="roster-table">
+      <thead>
+        <tr>
+          <th class="no-col">No.</th>
+          <th>Nama pelajar</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="roster-body"></tbody>
+    </table>
+    <div class="empty-note" id="empty-note" style="display:none;">Belum ada pelajar didaftarkan. Tambah nama pelajar di atas untuk mula.</div>
+
+    <div class="summary">
+      <h2>Ringkasan Kehadiran</h2>
+      <div class="summary-grid" id="summary-grid"></div>
+    </div>
+  </div>
+
+  <div class="view active" id="view-lecturer">
+    <div class="lecturer-toolbar">
+      <div class="field">
+        <label for="lect-date">Tarikh</label>
+        <input type="date" id="lect-date">
+      </div>
+      <button class="btn" id="lect-today">Hari ini</button>
+    </div>
+
+    <div class="stat-row" id="lecturer-stats"></div>
+
+    <div class="matrix-wrap">
+      <table class="matrix" id="matrix-table"></table>
+    </div>
+
+    <div class="flag-list">
+      <h2>Perlu Perhatian (kehadiran &lt; 75%)</h2>
+      <div id="flag-body"></div>
+    </div>
+  </div>
+
+    <div class="status-line" id="status-line"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if(!window.storage){
+    const PREFIX = 'kehadiran-pelajar:';
+    window.storage = {
+      async get(key, shared){
+        const raw = localStorage.getItem(PREFIX + key);
+        if(raw === null) throw new Error('key not found: ' + key);
+        return { key, value: raw, shared: !!shared };
+      },
+      async set(key, value, shared){
+        localStorage.setItem(PREFIX + key, value);
+        return { key, value, shared: !!shared };
+      },
+      async delete(key, shared){
+        localStorage.removeItem(PREFIX + key);
+        return { key, deleted:true, shared: !!shared };
+      },
+      async list(prefix, shared){
+        const keys = [];
+        for(let i=0; i<localStorage.length; i++){
+          const k = localStorage.key(i);
+          if(k && k.startsWith(PREFIX)){
+            const bare = k.slice(PREFIX.length);
+            if(!prefix || bare.startsWith(prefix)) keys.push(bare);
+          }
+        }
+        return { keys, prefix, shared: !!shared };
+      }
+    };
+  }
+})();
+
+const ROSTER_KEY = 'roster';
+const CLASS_KEY = 'class-name';
+let roster = [];
+let className = '';
+let attendanceCache = {};
+
+const dateInput = document.getElementById('date-input');
+const classInput = document.getElementById('class-input');
+const rosterBody = document.getElementById('roster-body');
+const emptyNote = document.getElementById('empty-note');
+const summaryGrid = document.getElementById('summary-grid');
+const statusLine = document.getElementById('status-line');
+const classLabel = document.getElementById('class-label');
+
+function todayStr(){
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off*60000);
+  return local.toISOString().slice(0,10);
+}
+dateInput.value = todayStr();
+
+function setStatus(msg){
+  statusLine.textContent = msg;
+  if(msg){ setTimeout(()=>{ if(statusLine.textContent===msg) statusLine.textContent=''; }, 2500); }
+}
+
+async function loadRoster(){
+  try{
+    const res = await window.storage.get(ROSTER_KEY, false);
+    roster = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    roster = [];
+  }
+}
+
+async function saveRoster(){
+  try{
+    await window.storage.set(ROSTER_KEY, JSON.stringify(roster), false);
+  }catch(e){
+    setStatus('Ralat menyimpan senarai pelajar.');
+  }
+}
+
+async function loadClassName(){
+  try{
+    const res = await window.storage.get(CLASS_KEY, false);
+    className = res ? JSON.parse(res.value) : '';
+  }catch(e){
+    className = '';
+  }
+  classInput.value = className;
+  classLabel.textContent = className ? '— ' + className + ' —' : '— catatan harian kehadiran —';
+}
+
+async function saveClassName(){
+  try{
+    await window.storage.set(CLASS_KEY, JSON.stringify(className), false);
+  }catch(e){}
+}
+
+function attKey(date){ return 'att:' + date; }
+
+async function loadAttendance(date){
+  const key = attKey(date);
+  if(attendanceCache[key]) return attendanceCache[key];
+  try{
+    const res = await window.storage.get(key, false);
+    const data = res ? JSON.parse(res.value) : {};
+    attendanceCache[key] = data;
+    return data;
+  }catch(e){
+    attendanceCache[key] = {};
+    return {};
+  }
+}
+
+async function saveAttendance(date, data){
+  const key = attKey(date);
+  attendanceCache[key] = data;
+  try{
+    await window.storage.set(key, JSON.stringify(data), false);
+  }catch(e){
+    setStatus('Ralat menyimpan kehadiran.');
+  }
+}
+
+const STATUS_LABELS = { H:'Hadir', T:'Tidak hadir', L:'Lewat', S:'Sakit / MC' };
+
+async function renderRoster(){
+  const date = dateInput.value;
+  const att = await loadAttendance(date);
+  rosterBody.innerHTML = '';
+  if(roster.length === 0){
+    emptyNote.style.display = 'block';
+  } else {
+    emptyNote.style.display = 'none';
+  }
+  roster.forEach((s, idx) => {
+    const tr = document.createElement('tr');
+    const status = att[s.id] || '';
+    tr.innerHTML = `
+      <td class="no-col">${idx+1}</td>
+      <td class="name-col">${escapeHtml(s.name)}</td>
+      <td>
+        <div class="stamps">
+          ${['H','T','L','S'].map(code => `
+            <button class="stamp-btn ${status===code ? 'active-'+code : ''}" data-id="${s.id}" data-code="${code}">${STATUS_LABELS[code]}</button>
+          `).join('')}
+        </div>
+      </td>
+      <td><button class="del-btn" data-del="${s.id}" title="Buang pelajar">✕</button></td>
+    `;
+    rosterBody.appendChild(tr);
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+rosterBody.addEventListener('click', async (e) => {
+  const stampBtn = e.target.closest('.stamp-btn');
+  if(stampBtn){
+    const id = stampBtn.dataset.id;
+    const code = stampBtn.dataset.code;
+    const date = dateInput.value;
+    const att = await loadAttendance(date);
+    att[id] = att[id] === code ? undefined : code;
+    if(att[id] === undefined) delete att[id];
+    await saveAttendance(date, att);
+    stampBtn.classList.add('stamp-pop');
+    await renderRoster();
+    await renderSummary();
+    return;
+  }
+  const delBtn = e.target.closest('[data-del]');
+  if(delBtn){
+    const id = delBtn.dataset.del;
+    if(!confirm('Buang pelajar ini daripada senarai?')) return;
+    roster = roster.filter(s => s.id !== id);
+    await saveRoster();
+    await renderRoster();
+    await renderSummary();
+  }
+});
+
+document.getElementById('add-student-btn').addEventListener('click', addStudent);
+document.getElementById('new-student').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') addStudent();
+});
+
+async function addStudent(){
+  const input = document.getElementById('new-student');
+  const name = input.value.trim();
+  if(!name) return;
+  roster.push({ id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), name });
+  input.value = '';
+  await saveRoster();
+  await renderRoster();
+  await renderSummary();
+  setStatus('Pelajar ditambah.');
+}
+
+dateInput.addEventListener('change', async () => {
+  await renderRoster();
+});
+
+classInput.addEventListener('change', async () => {
+  className = classInput.value.trim();
+  classLabel.textContent = className ? '— ' + className + ' —' : '— catatan harian kehadiran —';
+  await saveClassName();
+});
+
+document.getElementById('mark-all-hadir').addEventListener('click', async () => {
+  if(roster.length === 0) return;
+  const date = dateInput.value;
+  const att = await loadAttendance(date);
+  roster.forEach(s => { att[s.id] = 'H'; });
+  await saveAttendance(date, att);
+  await renderRoster();
+  await renderSummary();
+  setStatus('Semua pelajar ditandakan hadir.');
+});
+
+async function renderSummary(){
+  summaryGrid.innerHTML = '';
+  if(roster.length === 0) return;
+  let keys = [];
+  try{
+    const res = await window.storage.list('att:', false);
+    keys = res ? res.keys : [];
+  }catch(e){
+    keys = [];
+  }
+  const allData = {};
+  for(const k of keys){
+    if(attendanceCache[k]){
+      allData[k] = attendanceCache[k];
+      continue;
+    }
+    try{
+      const res = await window.storage.get(k, false);
+      const data = res ? JSON.parse(res.value) : {};
+      attendanceCache[k] = data;
+      allData[k] = data;
+    }catch(e){ allData[k] = {}; }
+  }
+
+  roster.forEach(s => {
+    let total = 0, hadir = 0;
+    Object.values(allData).forEach(dayData => {
+      if(dayData[s.id]){
+        total++;
+        if(dayData[s.id] === 'H' || dayData[s.id] === 'L') hadir++;
+      }
+    });
+    const rate = total > 0 ? Math.round((hadir/total)*100) : null;
+    const card = document.createElement('div');
+    card.className = 'summary-card';
+    let rateClass = 'high';
+    if(rate !== null){
+      if(rate < 75) rateClass = 'low';
+      else if(rate < 90) rateClass = 'mid';
+    }
+    card.innerHTML = `
+      <div class="sc-name">${escapeHtml(s.name)}</div>
+      <div class="sc-rate ${rateClass}">${rate === null ? '—' : rate + '%'}</div>
+      <div class="sc-sub">${total} hari direkod</div>
+    `;
+    summaryGrid.appendChild(card);
+  });
+}
+
+const tabDaily = document.getElementById('tab-daily');
+const tabLecturer = document.getElementById('tab-lecturer');
+const viewDaily = document.getElementById('view-daily');
+const viewLecturer = document.getElementById('view-lecturer');
+const lectDate = document.getElementById('lect-date');
+lectDate.value = todayStr();
+
+document.getElementById('lect-today').addEventListener('click', async () => {
+  lectDate.value = todayStr();
+  await renderLecturerView();
+});
+lectDate.addEventListener('change', renderLecturerView);
+
+async function getAllAttendanceDates(){
+  let keys = [];
+  try{
+    const res = await window.storage.list('att:', false);
+    keys = res ? res.keys : [];
+  }catch(e){
+    keys = [];
+  }
+  const dates = keys.map(k => k.slice(4)).sort();
+  return dates;
+}
+
+async function getAttendanceForDate(date){
+  const key = attKey(date);
+  if(attendanceCache[key]) return attendanceCache[key];
+  try{
+    const res = await window.storage.get(key, false);
+    const data = res ? JSON.parse(res.value) : {};
+    attendanceCache[key] = data;
+    return data;
+  }catch(e){
+    attendanceCache[key] = {};
+    return {};
+  }
+}
+
+async function renderLecturerView(){
+  const statsEl = document.getElementById('lecturer-stats');
+  const matrixEl = document.getElementById('matrix-table');
+  const flagEl = document.getElementById('flag-body');
+
+  if(roster.length === 0){
+    statsEl.innerHTML = '';
+    matrixEl.innerHTML = '';
+    flagEl.innerHTML = '<div class="flag-empty">Tiada pelajar didaftarkan lagi.</div>';
+    return;
+  }
+
+  const date = lectDate.value || todayStr();
+  const dayData = await getAttendanceForDate(date);
+
+  let hadir = 0, tidakHadir = 0, lewat = 0, sakit = 0, direkod = 0;
+  roster.forEach(s => {
+    const st = dayData[s.id];
+    if(st){
+      direkod++;
+      if(st === 'H') hadir++;
+      else if(st === 'T') tidakHadir++;
+      else if(st === 'L') lewat++;
+      else if(st === 'S') sakit++;
+    }
+  });
+  const rate = direkod > 0 ? Math.round(((hadir+lewat)/direkod)*100) : null;
+
+  statsEl.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-num">${roster.length}</div>
+      <div class="stat-label">Jumlah pelajar</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${hadir}</div>
+      <div class="stat-label">Hadir</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${tidakHadir}</div>
+      <div class="stat-label">Tidak hadir</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${lewat}</div>
+      <div class="stat-label">Lewat</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${sakit}</div>
+      <div class="stat-label">Sakit / MC</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${rate === null ? '—' : rate + '%'}</div>
+      <div class="stat-label">Kadar hari ini</div>
+    </div>
+  `;
+
+  let thead = '<thead><tr><th style="text-align:left;">No.</th><th style="text-align:left;">Pelajar</th><th>Status</th></tr></thead>';
+  let tbody = '<tbody>' + roster.map((s, idx) => {
+    const st = dayData[s.id];
+    const badge = st ? `<span class="matrix-cell ${st}">${STATUS_LABELS[st]}</span>` : `<span class="matrix-cell empty">Belum ditanda</span>`;
+    return `<tr><td class="matrix-name" style="position:static;">${idx+1}</td><td class="matrix-name">${escapeHtml(s.name)}</td><td>${badge}</td></tr>`;
+  }).join('') + '</tbody>';
+  matrixEl.innerHTML = thead + tbody;
+
+  const dates = await getAllAttendanceDates();
+  const allData = {};
+  for(const d of dates){
+    allData[d] = await getAttendanceForDate(d);
+  }
+  const flagged = roster
+    .map(s => {
+      let total = 0, present = 0;
+      dates.forEach(d => {
+        const st = allData[d][s.id];
+        if(st){ total++; if(st === 'H' || st === 'L') present++; }
+      });
+      const r = total > 0 ? Math.round((present/total)*100) : null;
+      return { name: s.name, rate: r, total };
+    })
+    .filter(s => s.rate !== null && s.rate < 75)
+    .sort((a,b) => a.rate - b.rate);
+
+  if(flagged.length === 0){
+    flagEl.innerHTML = '<div class="flag-empty">Tiada pelajar di bawah paras 75% dalam rekod keseluruhan.</div>';
+  } else {
+    flagEl.innerHTML = flagged.map(s => `
+      <div class="flag-item">
+        <span>${escapeHtml(s.name)}</span>
+        <span class="flag-rate">${s.rate}% (${s.total} hari)</span>
+      </div>
+    `).join('');
+  }
+}
+
+const DAILY_PASSWORD = 'sistemkomputer';
+let dailyUnlocked = false;
+const pwOverlay = document.getElementById('pw-overlay');
+const pwInput = document.getElementById('pw-input');
+const pwError = document.getElementById('pw-error');
+
+function showDailyView(){
+  tabDaily.classList.add('active');
+  tabLecturer.classList.remove('active');
+  viewDaily.classList.add('active');
+  viewLecturer.classList.remove('active');
+}
+
+function openPasswordPrompt(){
+  pwError.textContent = '';
+  pwInput.value = '';
+  pwOverlay.classList.add('active');
+  setTimeout(() => pwInput.focus(), 50);
+}
+
+function closePasswordPrompt(){
+  pwOverlay.classList.remove('active');
+}
+
+function attemptUnlock(){
+  if(pwInput.value === DAILY_PASSWORD){
+    dailyUnlocked = true;
+    closePasswordPrompt();
+    showDailyView();
+  } else {
+    pwError.textContent = 'Kata laluan salah. Cuba lagi.';
+    pwInput.value = '';
+    pwInput.focus();
+  }
+}
+
+document.getElementById('pw-submit').addEventListener('click', attemptUnlock);
+pwInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') attemptUnlock();
+  if(e.key === 'Escape') closePasswordPrompt();
+});
+document.getElementById('pw-cancel').addEventListener('click', closePasswordPrompt);
+pwOverlay.addEventListener('click', (e) => {
+  if(e.target === pwOverlay) closePasswordPrompt();
+});
+
+tabDaily.addEventListener('click', () => {
+  if(dailyUnlocked){
+    showDailyView();
+  } else {
+    openPasswordPrompt();
+  }
+});
+
+tabLecturer.addEventListener('click', async () => {
+  tabLecturer.classList.add('active');
+  tabDaily.classList.remove('active');
+  viewLecturer.classList.add('active');
+  viewDaily.classList.remove('active');
+  await renderLecturerView();
+});
+
+async function init(){
+  await Promise.all([loadRoster(), loadClassName()]);
+  await renderRoster();
+  await renderSummary();
+  await renderLecturerView();
+}
+init();
+</script>
+
+</body>
+</html>
